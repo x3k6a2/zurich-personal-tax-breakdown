@@ -1,0 +1,127 @@
+/* This page's own rules (#7), on top of m3.css.
+
+   SERIES COLOURS: the three levels are the first three slots of a validated categorical palette
+   (the dataviz method's reference instance — blue, orange, aqua), the only three that also clear
+   every pair against each other, light and dark each stepped for its own surface. The ten areas are
+   not coloured: they are bars in their level's colour, labelled, so no area depends on a hue. */
+
+:root {
+  --level-bund: #2a78d6;
+  --level-kanton: #eb6834;
+  --level-stadt: #1baf7a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --level-bund: #3987e5;
+    --level-kanton: #d95926;
+    --level-stadt: #199e70;
+  }
+}
+:root[data-theme="dark"] {
+  --level-bund: #3987e5;
+  --level-kanton: #d95926;
+  --level-stadt: #199e70;
+}
+
+section { margin-bottom: 8px; }
+.input-card { margin: 8px 0 8px; display: grid; gap: 8px; max-width: 520px; }
+.input-card label { font-weight: 500; color: var(--on-surface); }
+.input-card input { width: 100%; font-size: 22px; height: 52px; font-variant-numeric: tabular-nums; }
+.input-card .note { margin: 0; }
+
+.segmented { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 8px; }
+.segmented button {
+  height: 40px; border-radius: 0; background: transparent; color: var(--on-surface);
+  border: 1px solid var(--outline); margin-left: -1px; padding: 0 16px; box-shadow: none;
+}
+.segmented button:first-child { border-radius: var(--shape-full) 0 0 var(--shape-full); margin-left: 0; }
+.segmented button:last-child { border-radius: 0 var(--shape-full) var(--shape-full) 0; }
+.segmented button[aria-pressed=true] { background: var(--secondary-container); color: var(--on-secondary-container); }
+.segmented button:hover:not(:disabled) { box-shadow: none; background: var(--state-hover); }
+
+svg text { fill: var(--on-surface); font: 12px/16px var(--font); }
+svg text.muted { fill: var(--on-surface-variant); }
+svg .track { fill: var(--surface-high); }
+.chart svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 0; color: var(--on-surface-variant); font-size: 12px; }
+.legend span::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  margin-right: 6px; vertical-align: -2px; background: var(--swatch);
+}
+
+td .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+tr.sub td:first-child { color: var(--on-surface-variant); }
+
+/* The drill-down (#23): a row of the chart that opens, and the trail back up. */
+svg .hit { fill: transparent; }
+svg g.more { cursor: pointer; }
+svg g.more:hover .hit, svg g.more:focus-visible .hit { fill: var(--state-hover); }
+svg g.more:focus { outline: none; }
+svg g.more:focus-visible .hit { stroke: var(--primary); stroke-width: 2; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 8px; }
+.crumbs .sep { color: var(--on-surface-variant); }
+button.crumb {
+  height: 32px; padding: 0 10px; background: none; color: var(--primary); box-shadow: none;
+  border-radius: var(--shape-xs); text-align: left;
+}
+button.crumb:hover:not(:disabled) { box-shadow: none; background: var(--state-hover); }
+.crumb.here { padding: 0 10px; color: var(--on-surface); font-weight: 500; }
+button.expand {
+  height: 28px; padding: 0 8px; background: none; color: var(--primary); border-radius: var(--shape-xs);
+}
+button.expand:hover:not(:disabled) { box-shadow: none; background: var(--state-hover); }
+.self { color: var(--on-surface-variant); font-style: italic; }
+.result-yes { color: var(--on-surface); }
+.result-no { color: var(--on-surface-variant); }
+td.wrap { white-space: normal; min-width: 220px; }
+/* The Parolen as a fixed grid (#29, #31): a slot per party, the same width in the header's logo
+   strip and in every row, so each party is a column. Yes and no are told apart by the mark as well
+   as the tint, so neither depends on colour. */
+:root { --parole-yes: #d7f0e2; --parole-no: #f8dcd8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --parole-yes: #1f4532; --parole-no: #4f2723; }
+}
+:root[data-theme="dark"] { --parole-yes: #1f4532; --parole-no: #4f2723; }
+th.parolen, td.parolen { white-space: normal; }
+.strip { display: flex; gap: 2px; }
+.strip .slot {
+  flex: 0 0 24px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--shape-xs); font-size: 13px; font-weight: 500; line-height: 1; color: var(--on-surface);
+  background: var(--surface-high);
+}
+.strip.logos { margin-top: 6px; }
+.strip.logos .slot { background: none; height: 26px; }
+.strip .mark-ja { background: var(--parole-yes); }
+.strip .mark-nein { background: var(--parole-no); }
+.strip .mark-frei, .strip .mark-keine { color: var(--on-surface-variant); }
+td.parolen .q { font-size: 12px; color: var(--on-surface-variant); margin: 4px 0 2px; }
+td.parolen .q:first-of-type { margin-top: 0; }
+td.parolen .card-only { display: none; }
+img.logo {
+  width: 22px; height: 22px; object-fit: contain; background: #fff; border-radius: var(--shape-xs);
+  box-shadow: 0 0 0 1px var(--outline-variant); cursor: help;
+}
+p.parolen-source { margin: 6px 0 0; }
+td.basis { white-space: nowrap; }
+
+.tip {
+  position: fixed; z-index: 10; pointer-events: none; max-width: 280px;
+  background: var(--inverse-surface); color: var(--inverse-on-surface);
+  border-radius: var(--shape-xs); padding: 6px 10px; font-size: 12px; line-height: 16px;
+}
+#assumption-list li, #sources li { margin: 0 0 6px; max-width: 90ch; }
+td.strong { font-weight: 500; color: var(--on-surface); }
+
+/* The area table's names wrap rather than push the figures off a phone. */
+#area-table td:first-child { white-space: normal; }
+/* On a phone the ballot is a list of cards, not a seven-column table. */
+@media (max-width: 600px) {
+  #ballot thead { display: none; }
+  #ballot tr, #ballot td { display: block; border: 0; }
+  #ballot tr { padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
+  #ballot td { padding: 2px 4px; text-align: left; }
+  #ballot td.wrap { min-width: 0; }
+  /* Type, each figure and its basis on one line, rather than a line apiece. */
+  #ballot td.kind, #ballot td.chf, #ballot td.basis { display: inline-block; vertical-align: top; }
+  #ballot td.parolen .card-only { display: flex; margin: 4px 0 2px; }
+}

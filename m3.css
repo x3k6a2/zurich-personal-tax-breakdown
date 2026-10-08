@@ -1,0 +1,303 @@
+/* COPIED from x3k6a2/finance@c3c6e804cbad16058a764bfd81f7ea300cce390f,
+   finance/reports/templates/m3.css, on 2026-10-06 (#7), unchanged below this comment.
+   Its own notes on placeholders and the finance pages are finance's; here it is one
+   file served beside index.html, and web/style.css carries this page's own rules. */
+
+/* finance reports — the one stylesheet every HTML page carries (#405).
+
+   A Material 3 look (m3.material.io): colour roles generated from one seed
+   hue, the baseline type scale, the corner-radius scale, and surfaces told
+   apart by tone rather than by shadow. `_base.PAGE_CSS` is this file, and
+   every page takes it — `html_page` writes it, the four templates substitute
+   it at their PAGE_CSS placeholder — so the pages cannot drift into four
+   looks. This file is inlined whole, comments and all, so it must never
+   spell a placeholder itself: the pages' tests refuse any left behind.
+
+   NOTHING HERE REACHES THE NETWORK. No web font and no icon font: a page is
+   opened as file://, possibly offline, years later. Roboto is named first for
+   the machines that have it, and the system face stands in everywhere else.
+
+   CHART SERIES COLOURS ARE NOT HERE. The categorical palettes the charts draw
+   with were validated for colour-vision deficiency and stay in the template
+   that draws them. M3's tonal roles are not validated that way, so they dress
+   everything around the marks: surfaces, text, axes, grid, controls.
+
+   ONE SEED. Every role below is an OKLCH lightness step of --seed-h, which
+   stands in for M3's HCT tone: primary is tone 40, primary-container tone 90,
+   the five surface containers step from 96 down to 90 in light and 12 up to
+   29 in dark. Changing the hue is a one-line diff.
+
+   THE BROWSER FLOOR IS 2023: oklch() and color-mix() are in every evergreen
+   engine from then on (Chrome 111, Firefox 113, Safari 16.2). An older one
+   drops the colour declarations and shows the page unstyled in colour, the
+   numbers still all there. The two dark blocks below are the same set,
+   written twice so an explicit theme wins both ways; tests/test_reports.py
+   fails if they drift apart. */
+
+:root {
+  color-scheme: light;
+  --seed-h: 170;
+  --seed-c: 0.11;
+
+  --primary: oklch(45% var(--seed-c) var(--seed-h));
+  --on-primary: oklch(100% 0 0);
+  --primary-container: oklch(91% calc(var(--seed-c) * .45) var(--seed-h));
+  --on-primary-container: oklch(27% calc(var(--seed-c) * .7) var(--seed-h));
+  --secondary-container: oklch(91% .028 var(--seed-h));
+  --on-secondary-container: oklch(27% .03 var(--seed-h));
+  --tertiary: oklch(47% .08 calc(var(--seed-h) + 70));
+  --tertiary-container: oklch(92% .045 calc(var(--seed-h) + 70));
+  --on-tertiary-container: oklch(28% .06 calc(var(--seed-h) + 70));
+  --error: oklch(50% .18 27);
+  --surface: oklch(98.4% .005 var(--seed-h));
+  --surface-lowest: oklch(100% 0 0);
+  --surface-low: oklch(96.4% .007 var(--seed-h));
+  --surface-container: oklch(94.8% .008 var(--seed-h));
+  --surface-high: oklch(93% .009 var(--seed-h));
+  --surface-highest: oklch(91.2% .01 var(--seed-h));
+  --on-surface: oklch(21% .01 var(--seed-h));
+  --on-surface-variant: oklch(43% .015 var(--seed-h));
+  --outline: oklch(63% .014 var(--seed-h));
+  --outline-variant: oklch(85% .01 var(--seed-h));
+  --inverse-surface: oklch(30% .01 var(--seed-h));
+  --inverse-on-surface: oklch(95% .007 var(--seed-h));
+  --state-hover: color-mix(in oklch, var(--on-surface) 8%, transparent);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, .3), 0 2px 6px 2px rgba(0, 0, 0, .15);
+
+  --shape-xs: 4px;
+  --shape-sm: 8px;
+  --shape-md: 12px;
+  --shape-lg: 16px;
+  --shape-xl: 28px;
+  --shape-full: 999px;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+
+  --font: Roboto, "Roboto Flex", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: oklch(80% calc(var(--seed-c) * .75) var(--seed-h));
+    --on-primary: oklch(26% calc(var(--seed-c) * .6) var(--seed-h));
+    --primary-container: oklch(36% calc(var(--seed-c) * .75) var(--seed-h));
+    --on-primary-container: oklch(92% calc(var(--seed-c) * .4) var(--seed-h));
+    --secondary-container: oklch(35% .03 var(--seed-h));
+    --on-secondary-container: oklch(91% .025 var(--seed-h));
+    --tertiary: oklch(81% .07 calc(var(--seed-h) + 70));
+    --tertiary-container: oklch(37% .06 calc(var(--seed-h) + 70));
+    --on-tertiary-container: oklch(92% .04 calc(var(--seed-h) + 70));
+    --error: oklch(78% .12 27);
+    --surface: oklch(16.5% .008 var(--seed-h));
+    --surface-lowest: oklch(12.5% .007 var(--seed-h));
+    --surface-low: oklch(20% .009 var(--seed-h));
+    --surface-container: oklch(22% .01 var(--seed-h));
+    --surface-high: oklch(25.5% .011 var(--seed-h));
+    --surface-highest: oklch(29% .012 var(--seed-h));
+    --on-surface: oklch(92% .008 var(--seed-h));
+    --on-surface-variant: oklch(80% .014 var(--seed-h));
+    --outline: oklch(62% .014 var(--seed-h));
+    --outline-variant: oklch(38% .012 var(--seed-h));
+    --inverse-surface: oklch(92% .008 var(--seed-h));
+    --inverse-on-surface: oklch(28% .01 var(--seed-h));
+    --shadow-2: 0 1px 2px rgba(0, 0, 0, .5), 0 2px 6px 2px rgba(0, 0, 0, .3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: oklch(80% calc(var(--seed-c) * .75) var(--seed-h));
+  --on-primary: oklch(26% calc(var(--seed-c) * .6) var(--seed-h));
+  --primary-container: oklch(36% calc(var(--seed-c) * .75) var(--seed-h));
+  --on-primary-container: oklch(92% calc(var(--seed-c) * .4) var(--seed-h));
+  --secondary-container: oklch(35% .03 var(--seed-h));
+  --on-secondary-container: oklch(91% .025 var(--seed-h));
+  --tertiary: oklch(81% .07 calc(var(--seed-h) + 70));
+  --tertiary-container: oklch(37% .06 calc(var(--seed-h) + 70));
+  --on-tertiary-container: oklch(92% .04 calc(var(--seed-h) + 70));
+  --error: oklch(78% .12 27);
+  --surface: oklch(16.5% .008 var(--seed-h));
+  --surface-lowest: oklch(12.5% .007 var(--seed-h));
+  --surface-low: oklch(20% .009 var(--seed-h));
+  --surface-container: oklch(22% .01 var(--seed-h));
+  --surface-high: oklch(25.5% .011 var(--seed-h));
+  --surface-highest: oklch(29% .012 var(--seed-h));
+  --on-surface: oklch(92% .008 var(--seed-h));
+  --on-surface-variant: oklch(80% .014 var(--seed-h));
+  --outline: oklch(62% .014 var(--seed-h));
+  --outline-variant: oklch(38% .012 var(--seed-h));
+  --inverse-surface: oklch(92% .008 var(--seed-h));
+  --inverse-on-surface: oklch(28% .01 var(--seed-h));
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, .5), 0 2px 6px 2px rgba(0, 0, 0, .3);
+}
+
+/* ── the page ─────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--surface); color: var(--on-surface);
+  font: 14px/20px var(--font); letter-spacing: .25px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 56px; }
+@media (min-width: 840px) { .wrap { padding: 32px 24px 64px; } }
+.wrap.wide { max-width: 1640px; }
+
+/* The bar atop every served page (#403, #492): `_base.top_bar` writes it, an M3 top app bar
+   whose current page is the selected one. Aligned to the widest page's column. */
+nav.top {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 12px max(16px, calc((100% - 1640px) / 2 + 24px)); background: var(--surface-container);
+}
+nav.top a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--shape-full);
+  text-decoration: none; font-weight: 500; letter-spacing: .1px; color: var(--on-surface-variant);
+}
+nav.top a:hover { background: var(--state-hover); }
+nav.top a[aria-current=page] { background: var(--secondary-container); color: var(--on-secondary-container); }
+nav.top label.zero { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+nav.top label.zero[hidden] { display: none; }
+/* When the page was built (#550), then the Rebuild button (#548), the bar's last two cells: pushed right,
+   or beside the zero box when that shows. */
+nav.top span.built { margin-left: auto; color: var(--on-surface-variant); font-size: 14px; letter-spacing: .25px; }
+nav.top label.zero:not([hidden]) ~ span.built { margin-left: 0; }
+nav.top button.rebuild {
+  min-height: 40px; padding: 0 16px; border-radius: var(--shape-full); cursor: pointer;
+  border: 1px solid var(--outline); background: none; color: var(--primary); font: inherit; font-weight: 500; letter-spacing: .1px;
+}
+nav.top button.rebuild:hover:not(:disabled) { background: var(--state-hover); }
+nav.top button.rebuild:disabled { cursor: progress; color: var(--on-surface-variant); }
+nav.top button.rebuild[hidden] { display: none; }
+
+/* The M3 baseline scale: headline-small, title-large, title-medium, body, label. */
+h1 { font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: 0; margin: 32px 0 12px; text-wrap: balance; }
+h3 { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; margin: 16px 0 8px; }
+p { margin: 0 0 12px; }
+.sub { color: var(--on-surface-variant); margin: 0 0 16px; }
+.note { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: .4px; margin: 8px 0 12px; max-width: 90ch; }
+.none { color: var(--on-surface-variant); }
+a { color: var(--primary); text-decoration-color: color-mix(in oklch, var(--primary) 45%, transparent); text-underline-offset: 2px; }
+a:hover { text-decoration-color: currentColor; }
+code { font-family: var(--mono); font-size: 12px; letter-spacing: 0; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--shape-xs); }
+.num, td.n, td.chf { font-variant-numeric: tabular-nums; }
+
+/* ── provenance: a row of assist chips, or one line where a page writes text ── */
+.prov { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+div.prov { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+div.prov > span {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 12px;
+  border: 1px solid var(--outline-variant); border-radius: var(--shape-sm);
+}
+div.prov b { color: var(--on-surface); font-weight: 500; }
+div.prov code { font-size: 11.5px; }
+p.prov { margin: 32px 0 0; padding-top: 16px; border-top: 1px solid var(--outline-variant); }
+
+/* ── cards: surfaces told apart by tone, not by a border and a shadow ───── */
+.card, .chart, .table-card {
+  background: var(--surface-container); border-radius: var(--shape-xl);
+  padding: 16px; min-width: 0;
+}
+@media (min-width: 840px) { .card, .chart, .table-card { padding: 20px 24px; } }
+.chart { overflow-x: auto; position: relative; }
+.table-card { overflow-x: auto; padding-top: 8px; padding-bottom: 8px; margin: 0 0 16px; }
+
+/* summary tiles: the first is the headline figure, on primary-container */
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 0 0 8px; }
+.tile { background: var(--surface-low); border-radius: var(--shape-lg); padding: 16px 20px 18px; }
+.tile:first-child { background: var(--primary-container); color: var(--on-primary-container); }
+.tile .k { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--on-surface-variant); }
+.tile:first-child .k { color: inherit; opacity: .8; }
+.tile .v { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.tile:first-child .v { font-size: 36px; line-height: 44px; }
+
+/* ── data tables ─────────────────────────────────────────────────────── */
+table { border-collapse: collapse; font-size: 14px; line-height: 20px; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--outline-variant); }
+th {
+  color: var(--on-surface-variant); font-size: 12px; line-height: 16px; font-weight: 500;
+  letter-spacing: .5px; white-space: nowrap; padding-top: 14px; padding-bottom: 12px;
+}
+tbody tr { transition: background-color .1s linear; }
+tbody tr:hover { background: var(--state-hover); }
+tbody tr:last-child td { border-bottom: 0; }
+td.n, th.n, td.chf, th.chf { text-align: right; white-space: nowrap; }
+.table-card table { width: 100%; }
+.table-card td:first-child { white-space: nowrap; }
+/* a header row with nothing in it — a label/value table — is not drawn at all */
+thead:not(:has(th:not(:empty))) { display: none; }
+
+/* ── controls ────────────────────────────────────────────────────────── */
+input, select, button, textarea { font: inherit; letter-spacing: inherit; color: var(--on-surface); }
+input:not([type=checkbox]):not([type=radio]), select {
+  height: 40px; padding: 0 12px; background: transparent;
+  border: 1px solid var(--outline); border-radius: var(--shape-xs);
+}
+input:not([type=checkbox]):not([type=radio]):hover, select:hover { border-color: var(--on-surface); }
+input:not([type=checkbox]):not([type=radio]):focus, select:focus {
+  outline: 0; border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary);
+}
+input:not([type=checkbox]):not([type=radio])[type=search] { border-radius: var(--shape-full); padding: 0 16px; background: var(--surface-highest); border-color: transparent; }
+select { padding-right: 8px; background: var(--surface-lowest); }
+input[type=checkbox] { accent-color: var(--primary); width: 18px; height: 18px; margin: 0; }
+button {
+  height: 40px; padding: 0 20px; cursor: pointer; font-weight: 500; letter-spacing: .1px;
+  border: 0; border-radius: var(--shape-full);
+  background: var(--secondary-container); color: var(--on-secondary-container);
+}
+button:hover:not(:disabled) { box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px 1px rgba(0, 0, 0, .15); }
+button:disabled { cursor: default; background: color-mix(in oklch, var(--on-surface) 12%, transparent); color: color-mix(in oklch, var(--on-surface) 38%, transparent); }
+label { color: var(--on-surface-variant); }
+
+/* ── tabs: M3 primary tabs ───────────────────────────────────────────── */
+[role=tablist] { display: flex; gap: 0; border-bottom: 1px solid var(--outline-variant); margin: 0 0 20px; overflow-x: auto; }
+[role=tablist] > [role=tab] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 96px; height: 48px; padding: 0 16px; text-decoration: none;
+  color: var(--on-surface-variant); font-weight: 500; letter-spacing: .1px;
+}
+[role=tablist] > [role=tab]:hover { background: var(--state-hover); }
+[role=tablist] > [role=tab][aria-selected=true] { color: var(--primary); }
+[role=tablist] > [role=tab][aria-selected=true]::after {
+  content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 3px;
+  background: var(--primary); border-radius: 3px 3px 0 0;
+}
+
+/* ── around the charts ───────────────────────────────────────────────── */
+svg { display: block; }
+.axis text { fill: var(--on-surface-variant); font-size: 11px; font-family: var(--font); font-variant-numeric: tabular-nums; }
+.axis path, .axis line { stroke: var(--outline); }
+.grid line { stroke: var(--outline-variant); shape-rendering: crispEdges; }
+.zero { stroke: var(--outline); stroke-width: 1.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-surface-variant); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 12px; height: 12px; border-radius: var(--shape-xs); display: inline-block; flex: none; }
+.legend i.ln { width: 18px; height: 0; border-radius: 0; }
+.headline { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 16px 0 0; color: var(--on-surface-variant); }
+.headline b { color: var(--on-surface); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* a rich tooltip: a raised container surface with room for rows */
+.tip, .rich-tip {
+  background: var(--surface-container); color: var(--on-surface); border-radius: var(--shape-md);
+  box-shadow: var(--shadow-2); padding: 10px 12px; font-size: 12px; line-height: 16px;
+  letter-spacing: .4px; font-variant-numeric: tabular-nums;
+}
+.tip b, .rich-tip b { font-weight: 500; font-size: 14px; line-height: 20px; }
+
+/* ── caveats ─────────────────────────────────────────────────────────── */
+.caveat { margin: 0 0 10px; display: grid; grid-template-columns: minmax(120px, 180px) 1fr; gap: 4px 16px; max-width: 110ch; }
+.caveat .tag { color: var(--tertiary); font-size: 12px; line-height: 20px; font-weight: 500; letter-spacing: .5px; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .caveat { grid-template-columns: 1fr; } }
+ul.caveats { margin: 4px 0 16px; padding-left: 20px; max-width: 110ch; }
+ul.caveats li { margin: 4px 0; }
+ul.caveats li::marker { color: var(--tertiary); }
+
+details { margin: 16px 0 0; }
+summary { cursor: pointer; color: var(--primary); font-weight: 500; letter-spacing: .1px; padding: 8px 0; }
+.scroll { max-height: 420px; overflow: auto; margin-top: 8px; }
+
+footer {
+  margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: .4px;
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

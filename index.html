@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'">
+<title>Zurich income tax 2026</title>
+<link rel="stylesheet" href="m3.css">
+<link rel="stylesheet" href="style.css">
+<script src="model.js" defer></script>
+<script src="page.js" defer></script>
+</head>
+<body>
+<main class="wrap">
+  <h1>Where your Zurich income tax goes, 2026</h1>
+  <p class="sub">Type a gross annual salary. The page works out the 2026 income tax owed to the
+    Confederation, the canton of Zurich and the city of Zurich, then splits each one's share by
+    what that level spends its money on.</p>
+
+  <section class="card input-card" aria-label="Your salary">
+    <label for="gross">Gross annual salary, CHF</label>
+    <input id="gross" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="100000">
+    <p class="note">Single, no children, employed all year, living in the city of Zurich, not a
+      church member, no wealth. <a href="#assumptions">All assumptions</a></p>
+  </section>
+
+  <section aria-labelledby="h-tax">
+    <h2 id="h-tax">Your income tax</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="chart" id="levels" aria-label="Tax by level"></div>
+  </section>
+
+  <section aria-labelledby="h-spend">
+    <h2 id="h-spend">What it pays for</h2>
+    <div class="segmented" role="group" id="level-switch" aria-label="Which level"></div>
+    <p class="note" id="basis"></p>
+    <nav class="crumbs" id="crumbs" aria-label="Where you are in the breakdown"></nav>
+    <p class="note" id="by-type" hidden>These are types of spending. No level publishes its revenue by
+      type, so this part of your tax is split in proportion to what each type costs.</p>
+    <div class="chart" id="areas" aria-label="Your tax by area"></div>
+    <p class="note">Click a row marked › to see what it is made of: functions as far as each level
+      publishes them, then types of spending — staff, goods and services, contributions to other
+      public bodies or to private parties. In the table, ▸ opens a row in place.</p>
+    <div class="table-card"><table id="area-table" aria-label="Your tax by area, as a table"></table></div>
+    <p class="note">An area's share is what it costs beyond what it earns itself — fees, transfers,
+      sales — with the level's own taxes left out of what it earns. An area that earns more than it
+      spends <b>funds itself</b> and gets none of your tax. Transfers between levels — the
+      cantons' 21.2 % of the federal tax, the financial equalisation between municipalities,
+      interest — stay where each level books them, usually in <i>Finanzen und Steuern</i>.</p>
+  </section>
+
+  <section aria-labelledby="h-ballot">
+    <h2 id="h-ballot">The ballots of 2026, at your income</h2>
+    <div class="segmented" role="group" id="ballot-switch" aria-label="Which voting day"></div>
+    <p class="note">What each proposal would cost you if it were paid out of that level's tax
+      revenue in proportion: the amount × your tax to that level ÷ the level's whole 2026 tax
+      revenue. A model, not a bill. Where the official material states no cost, no figure is shown.</p>
+    <div class="table-card"><table id="ballot" aria-label="The ballots of 2026"></table></div>
+  </section>
+
+  <section aria-labelledby="h-deductions">
+    <h2 id="h-deductions">From gross to taxable income</h2>
+    <div class="table-card"><table id="deductions" aria-label="From gross to taxable income"></table></div>
+  </section>
+
+  <section id="assumptions" aria-labelledby="h-assumptions">
+    <h2 id="h-assumptions">Assumptions</h2>
+    <ul id="assumption-list"></ul>
+  </section>
+
+  <section aria-labelledby="h-sources">
+    <h2 id="h-sources">Sources</h2>
+    <ul id="sources"></ul>
+  </section>
+</main>
+<div id="tip" class="tip" role="status" hidden></div>
+</body>
+</html>
