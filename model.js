@@ -1,16 +1,15 @@
-/* The page's arithmetic (#7): the browser twin of the Python package `zrh_tax_analysis`.
+/* The page's arithmetic: the browser twin of the Python package `zrh_tax_analysis`.
 
    ONE MODEL, TWO IMPLEMENTATIONS. Python is the reference; this file reproduces it step for step,
-   and tests/test_model_js.py holds the two to the same answer, to the Rappen, on every call. The
-   pattern is x3k6a2/finance's FIRE page (docs/decisions/the-fire-page-computes-its-model.md).
+   and tests/test_model_js.py holds the two to the same answer, to the Rappen, on every call.
 
    EXACT ARITHMETIC. Every amount is an integer — francs or Rappen — and every rate arrives from
    data.json already in basis points, so nothing here ever rounds a binary fraction. The products
    are BigInt, because a tax in Rappen times a budget in francs runs past 2^53; what is returned
    is a Number again, every Rappen value being far below it.
 
-   NO DOM. It reads only the object data.json holds and works the same under Node's `require` and
-   as `window.ZRH_MODEL` in the page. */
+   NO DOM. It reads only the object data.json holds, or a string a person typed, and works the same
+   under Node's `require` and as `window.ZRH_MODEL` in the page. */
 (function (root) {
   "use strict";
 
@@ -217,18 +216,62 @@
     });
   };
 
-  /* ── the whole page from one input ─────────────────────────────────── */
+  /* ── the whole page from what is typed ──────────────────────────────── */
+
+  /* The page's result from a tax per level, however it was found: the split and the ballots read
+     only the tax (spending.split, ballot.costs). */
+  function priced(model, taxable, tax) {
+    var spending = {};
+    ["bund", "kanton", "stadt"].forEach(function (level) { spending[level] = model.split(level, tax[level]); });
+    var all = model.d.ballots, ballots = all.map(function (b) { return model.costs(tax, b); });
+    return { taxable: taxable, tax: tax, spending: spending, ballots: ballots };
+  }
 
   Model.prototype.compute = function (grossChf) {
     var t = this.taxable(grossChf);
-    var tax = this.incomeTax(t.bund, t.kanton);
-    var self = this, spending = {};
-    ["bund", "kanton", "stadt"].forEach(function (level) { spending[level] = self.split(level, tax[level]); });
-    var all = this.d.ballots, ballots = all.map(function (b) { return self.costs(tax, b); });
-    return { taxable: t, tax: tax, spending: spending, ballots: ballots };
+    return priced(this, t, this.incomeTax(t.bund, t.kanton));
   };
 
-  var api = { Model: Model };
+  /* The same result from the tax a person types in, {bund, kanton, stadt} in integer Rappen: no
+     salary, so `taxable` is null. */
+  Model.prototype.computeFromTax = function (taxRappen) {
+    var tax = { bund: taxRappen.bund, kanton: taxRappen.kanton, stadt: taxRappen.stadt };
+    tax.total = tax.bund + tax.kanton + tax.stadt;
+    return priced(this, null, tax);
+  };
+
+  /* What a person types — francs, up to two decimals, or a number input's `1e5` — to integer Rappen,
+     read from its digits so no binary fraction is ever multiplied. A third decimal rounds,
+     halves up; empty, negative or unparseable text is 0, and anything past 2^53 Rappen is 2^53 − 1,
+     for the page to cap. */
+  function rappenFromChf(text) {
+    var m = /^\+?(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(String(text === undefined || text === null ? "" : text).trim());
+    if (!m) return 0;
+    var cents = m[2] || "", digits = (m[1] + cents).replace(/^0+/, "");
+    if (digits === "") return 0;
+    var shift = 2 - cents.length + (m[3] ? Number(m[3]) : 0), mantissa = B(digits), cap = B(Number.MAX_SAFE_INTEGER), value;
+    if (shift >= 0) {
+      if (digits.length + shift > 16) return n(cap);
+      value = mantissa * B("1" + "0".repeat(shift));
+    } else {
+      value = -shift > digits.length + 1 ? ZERO : halfUp(mantissa, B("1" + "0".repeat(-shift)));
+    }
+    return n(min(value, cap));
+  }
+
+  /* Where a voting day stands on `today`, an ISO date (YYYY-MM-DD): "upcoming" while it is still
+     to come, then "recorded" once every proposal carries its result, "partly recorded" while some
+     do, and "unrecorded" while none does. The date decides whether the vote is held, never the
+     absence of a result: a result not yet entered is not a vote not yet held. On the day itself
+     the vote counts as held. Page logic with no Python twin, because only the page has a today;
+     it takes today as an argument so a test can fix it. */
+  function ballotState(ballot, today) {
+    if (ballot.date > today) return "upcoming";
+    var known = ballot.proposals.filter(function (p) { return p.accepted !== null; }).length;
+    return known === ballot.proposals.length ? "recorded" : known ? "partly recorded" : "unrecorded";
+  }
+
+  var api = { Model: Model, rappenFromChf: rappenFromChf, ballotState: ballotState };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ZRH_MODEL = api;
 })(this);

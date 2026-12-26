@@ -26,6 +26,19 @@ the test suite. Each release here names the source commit it was built from.
 | `m3.css`, `style.css` | the style |
 | `logos/` | the parties' logos, for the ballot section |
 
+## Run it locally
+
+```sh
+git clone https://github.com/x3k6a2/zurich-personal-tax-breakdown.git
+cd zurich-personal-tax-breakdown
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/. Opening `index.html` as a file shows only a
+message that the page could not load its data, because the page fetches
+`data.json` and a browser does not let a page opened from disk fetch another
+file.
+
 ## Where the figures come from
 
 - **Federal tax**: the Direct Federal Tax Act as indexed for 2026

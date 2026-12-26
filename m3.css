@@ -1,26 +1,21 @@
-/* COPIED from x3k6a2/finance@c3c6e804cbad16058a764bfd81f7ea300cce390f,
-   finance/reports/templates/m3.css, on 2026-10-06 (#7), unchanged below this comment.
-   Its own notes on placeholders and the finance pages are finance's; here it is one
-   file served beside index.html, and web/style.css carries this page's own rules. */
+/* The Material 3 stylesheet the page is drawn with: its colour roles, type scale, shapes and
+   components. It is one file served beside index.html, and web/style.css carries this page's
+   own rules on top of it. */
 
-/* finance reports — the one stylesheet every HTML page carries (#405).
+/* One stylesheet for the whole look.
 
    A Material 3 look (m3.material.io): colour roles generated from one seed
    hue, the baseline type scale, the corner-radius scale, and surfaces told
-   apart by tone rather than by shadow. `_base.PAGE_CSS` is this file, and
-   every page takes it — `html_page` writes it, the four templates substitute
-   it at their PAGE_CSS placeholder — so the pages cannot drift into four
-   looks. This file is inlined whole, comments and all, so it must never
-   spell a placeholder itself: the pages' tests refuse any left behind.
+   apart by tone rather than by shadow.
 
-   NOTHING HERE REACHES THE NETWORK. No web font and no icon font: a page is
-   opened as file://, possibly offline, years later. Roboto is named first for
-   the machines that have it, and the system face stands in everywhere else.
+   NOTHING HERE REACHES THE NETWORK. No web font and no icon font. Roboto is
+   named first for the machines that have it, and the system face stands in
+   everywhere else.
 
-   CHART SERIES COLOURS ARE NOT HERE. The categorical palettes the charts draw
-   with were validated for colour-vision deficiency and stay in the template
-   that draws them. M3's tonal roles are not validated that way, so they dress
-   everything around the marks: surfaces, text, axes, grid, controls.
+   CHART SERIES COLOURS ARE NOT HERE. The categorical palette the charts draw
+   with was validated for colour-vision deficiency and stays with the page's
+   own rules in web/style.css. M3's tonal roles are not validated that way, so
+   they dress everything around the marks: surfaces, text, axes, grid, controls.
 
    ONE SEED. Every role below is an OKLCH lightness step of --seed-h, which
    stands in for M3's HCT tone: primary is tone 40, primary-container tone 90,
@@ -31,8 +26,7 @@
    engine from then on (Chrome 111, Firefox 113, Safari 16.2). An older one
    drops the colour declarations and shows the page unstyled in colour, the
    numbers still all there. The two dark blocks below are the same set,
-   written twice so an explicit theme wins both ways; tests/test_reports.py
-   fails if they drift apart. */
+   written twice so an explicit theme wins both ways. */
 
 :root {
   color-scheme: light;
@@ -141,8 +135,8 @@ body {
 @media (min-width: 840px) { .wrap { padding: 32px 24px 64px; } }
 .wrap.wide { max-width: 1640px; }
 
-/* The bar atop every served page (#403, #492): `_base.top_bar` writes it, an M3 top app bar
-   whose current page is the selected one. Aligned to the widest page's column. */
+/* An M3 top app bar, sticky at the top, whose current page is the selected one. Aligned to the
+   widest page's column. */
 nav.top {
   position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   padding: 12px max(16px, calc((100% - 1640px) / 2 + 24px)); background: var(--surface-container);
@@ -155,8 +149,8 @@ nav.top a:hover { background: var(--state-hover); }
 nav.top a[aria-current=page] { background: var(--secondary-container); color: var(--on-secondary-container); }
 nav.top label.zero { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
 nav.top label.zero[hidden] { display: none; }
-/* When the page was built (#550), then the Rebuild button (#548), the bar's last two cells: pushed right,
-   or beside the zero box when that shows. */
+/* When the page was built, then a Rebuild button, the bar's last two cells: pushed right, or
+   beside the zero box when that shows. */
 nav.top span.built { margin-left: auto; color: var(--on-surface-variant); font-size: 14px; letter-spacing: .25px; }
 nav.top label.zero:not([hidden]) ~ span.built { margin-left: 0; }
 nav.top button.rebuild {

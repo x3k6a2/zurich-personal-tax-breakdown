@@ -12,16 +12,36 @@
 </head>
 <body>
 <main class="wrap">
-  <h1>Where your Zurich income tax goes, 2026</h1>
-  <p class="sub">Type a gross annual salary. The page works out the 2026 income tax owed to the
-    Confederation, the canton of Zurich and the city of Zurich, then splits each one's share by
-    what that level spends its money on.</p>
+  <h1 id="h-title">Where your Zurich income tax goes, 2026</h1>
+  <p class="sub">Type a gross annual salary, or the tax on your bill. The page works out the 2026
+    income tax owed to the Confederation, the canton of Zurich and the city of Zurich, or takes the
+    tax you type, then splits each one's share by what that level spends its money on.</p>
+  <noscript><p class="load-error">This page works out the tax in your browser, so it needs JavaScript.</p></noscript>
+  <p id="load-error" class="load-error" role="alert" hidden></p>
 
-  <section class="card input-card" aria-label="Your salary">
-    <label for="gross">Gross annual salary, CHF</label>
-    <input id="gross" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="100000">
-    <p class="note">Single, no children, employed all year, living in the city of Zurich, not a
-      church member, no wealth. <a href="#assumptions">All assumptions</a></p>
+  <section class="card input-card" aria-label="Your salary or your tax">
+    <div class="segmented" role="group" id="input-switch" aria-label="What you type">
+      <button type="button" id="from-salary" aria-pressed="true">From a salary</button>
+      <button type="button" id="from-bill" aria-pressed="false">From your tax bill</button>
+    </div>
+    <div class="fields" id="salary-input">
+      <label for="gross">Gross annual salary, CHF</label>
+      <input id="gross" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="100000">
+      <p class="note">Single, no children, employed all year, living in the city of Zurich, not a
+        church member, no wealth. <a href="#assumptions">All assumptions</a></p>
+    </div>
+    <div class="fields" id="bill-input" hidden>
+      <label for="tax-bund">Direct federal tax, CHF</label>
+      <input id="tax-bund" type="number" inputmode="decimal" min="0" max="100000000" step="0.05" placeholder="0">
+      <label for="tax-kanton">Canton of Zurich, CHF</label>
+      <input id="tax-kanton" type="number" inputmode="decimal" min="0" max="100000000" step="0.05" placeholder="0">
+      <label for="tax-stadt">City of Zurich, CHF</label>
+      <input id="tax-stadt" type="number" inputmode="decimal" min="0" max="100000000" step="0.05" placeholder="0">
+      <p class="note">Type the direct federal tax, and the canton's and the city's parts of the Staats-
+        und Gemeindesteuern, without church tax. Type income and wealth tax together: each proposal is
+        divided by all of the level's tax revenue, not its income tax alone. The amounts stay in this
+        page: nothing is stored or sent.</p>
+    </div>
   </section>
 
   <section aria-labelledby="h-tax">
@@ -54,11 +74,12 @@
     <div class="segmented" role="group" id="ballot-switch" aria-label="Which voting day"></div>
     <p class="note">What each proposal would cost you if it were paid out of that level's tax
       revenue in proportion: the amount × your tax to that level ÷ the level's whole 2026 tax
-      revenue. A model, not a bill. Where the official material states no cost, no figure is shown.</p>
+      revenue. A model, not a bill. Where the official material states no cost, or states an amount
+      that is not spending, such as a change to a tax, no figure is shown.</p>
     <div class="table-card"><table id="ballot" aria-label="The ballots of 2026"></table></div>
   </section>
 
-  <section aria-labelledby="h-deductions">
+  <section id="deductions-section" aria-labelledby="h-deductions">
     <h2 id="h-deductions">From gross to taxable income</h2>
     <div class="table-card"><table id="deductions" aria-label="From gross to taxable income"></table></div>
   </section>

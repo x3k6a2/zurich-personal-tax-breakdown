@@ -1,4 +1,4 @@
-/* This page's own rules (#7), on top of m3.css.
+/* This page's own rules, on top of m3.css.
 
    SERIES COLOURS: the three levels are the first three slots of a validated categorical palette
    (the dataviz method's reference instance — blue, orange, aqua), the only three that also clear
@@ -24,10 +24,19 @@
 }
 
 section { margin-bottom: 8px; }
+/* What the page says when it cannot draw: no `display` here, so `hidden` keeps it out of the way. */
+.load-error {
+  margin: 8px 0; padding: 12px 16px; max-width: 90ch; border-radius: var(--shape-md);
+  background: var(--surface-container); color: var(--error); font-weight: 500;
+}
 .input-card { margin: 8px 0 8px; display: grid; gap: 8px; max-width: 520px; }
 .input-card label { font-weight: 500; color: var(--on-surface); }
 .input-card input { width: 100%; font-size: 22px; height: 52px; font-variant-numeric: tabular-nums; }
 .input-card .note { margin: 0; }
+/* The salary's field and the tax bill's three: one shown at a time, by the switch above them. */
+.input-card .fields { display: grid; gap: 8px; }
+.input-card .fields[hidden] { display: none; }
+.input-card .segmented { margin: 0; }
 
 .segmented { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 8px; }
 .segmented button {
@@ -52,7 +61,7 @@ svg .track { fill: var(--surface-high); }
 td .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
 tr.sub td:first-child { color: var(--on-surface-variant); }
 
-/* The drill-down (#23): a row of the chart that opens, and the trail back up. */
+/* The drill-down: a row of the chart that opens, and the trail back up. */
 svg .hit { fill: transparent; }
 svg g.more { cursor: pointer; }
 svg g.more:hover .hit, svg g.more:focus-visible .hit { fill: var(--state-hover); }
@@ -74,7 +83,7 @@ button.expand:hover:not(:disabled) { box-shadow: none; background: var(--state-h
 .result-yes { color: var(--on-surface); }
 .result-no { color: var(--on-surface-variant); }
 td.wrap { white-space: normal; min-width: 220px; }
-/* The Parolen as a fixed grid (#29, #31): a slot per party, the same width in the header's logo
+/* The Parolen as a fixed grid: a slot per party, the same width in the header's logo
    strip and in every row, so each party is a column. Yes and no are told apart by the mark as well
    as the tint, so neither depends on colour. */
 :root { --parole-yes: #d7f0e2; --parole-no: #f8dcd8; }

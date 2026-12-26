@@ -1,4 +1,4 @@
-/* Draws the page (#7). Every number comes from model.js; this file only lays it out.
+/* Draws the page. Every number comes from model.js; this file only lays it out.
    No external request, no innerHTML from data: text goes in through textContent. */
 (function () {
   "use strict";
@@ -16,13 +16,16 @@
   var CHF0 = new Intl.NumberFormat("de-CH", { maximumFractionDigits: 0 });
   var PCT = new Intl.NumberFormat("en", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-  /* A Parole's word in data.json, how the page says it (#29), and the mark its slot shows (#31). */
+  /* A Parole's word in data.json, how the page says it, and the mark its slot shows. */
   var PAROLE = { ja: "Yes", nein: "No", frei: "Free vote", keine: "None given" };
   var MARK = { ja: "✓", nein: "✕", frei: "○", keine: "–", a: "A", b: "B" };
   var DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   var model, data, result, view = "stadt", shown = 0;
-  /* The drill-down (#23): the codes clicked into from the areas down, and the table rows opened
+  /* What the person types: a gross salary, or the tax on their bill to each level. A typed
+     amount stays in this page's memory: nothing stores it or sends it anywhere. */
+  var fromBill = false, CAP_CHF = 100000000;
+  /* The drill-down: the codes clicked into from the areas down, and the table rows opened
      below that, keyed by their path. */
   var path = [], opened = {};
 
@@ -79,18 +82,27 @@
   }
 
   /* ── the tiles and the three-level bar ── */
+  /* In bill mode no salary exists, so a text that says "income tax" or "at your income" says "tax". */
+  function says(text) {
+    return fromBill ? text.replace(/Income tax/g, "Tax").replace(/income tax/g, "tax")
+      .replace(/At your income/g, "At your tax").replace(/at your income/g, "at your tax") : text;
+  }
+
   function drawTax() {
-    var t = result.tax, gross = result.taxable.gross, tiles = clear($("tiles"));
+    var t = result.tax, tiles = clear($("tiles"));
     function tile(k, v) {
       var d = el("div", { "class": "tile" });
       d.appendChild(el("div", { "class": "k" }, k)); d.appendChild(el("div", { "class": "v" }, v));
       tiles.appendChild(d);
     }
-    tile("Income tax, 2026", chf(t.total));
+    tile(says("Income tax, 2026"), chf(t.total));
     LEVELS.forEach(function (l) { tile(LEVEL_NAME[l], chf(t[l])); });
-    tile("Of your gross salary", gross > 0 ? PCT.format(t.total / 100 / gross) : "—");
+    if (result.taxable) {
+      var gross = result.taxable.gross;
+      tile("Of your gross salary", gross > 0 ? PCT.format(t.total / 100 / gross) : "—");
+    }
 
-    var box = clear($("levels")), W = widthOf(box), s = canvas(box, 56, "Your income tax by level");
+    var box = clear($("levels")), W = widthOf(box), s = canvas(box, 56, says("Your income tax by level"));
     var x = 0, total = t.total || 1;
     LEVELS.forEach(function (l) {
       var w = t[l] / total * W;
@@ -275,14 +287,25 @@
   /* ── the ballot ── */
   function ballotDate(b) { return DATE.format(new Date(b.date + "T00:00:00Z")); }
 
-  /* One button per voting day, latest first (#24); the latest, usually the one still to come
-     (#27), is shown when the page opens. */
+  /* Today's date where the page is read (the reader's local date, not Zürich's), as YYYY-MM-DD:
+     what tells a vote held from one to come. */
+  function today() {
+    var d = new Date();
+    function two(x) { return (x < 10 ? "0" : "") + x; }
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+  }
+  function state(b) { return window.ZRH_MODEL.ballotState(b, today()); }
+  /* What a voting day's button adds to its date, by window.ZRH_MODEL.ballotState. */
+  var STATE_SAYS = { upcoming: " · upcoming", unrecorded: " · voted, result not yet recorded",
+                     "partly recorded": " · voted, some results not yet recorded", recorded: "" };
+
+  /* One button per voting day, latest first; the latest, whether held or still to come, is
+     shown when the page opens. */
   function drawBallotSwitch() {
     var box = clear($("ballot-switch"));
     data.ballots.forEach(function (b, i) {
-      var upcoming = b.proposals.every(function (p) { return p.accepted === null; });
       var btn = el("button", { "aria-pressed": String(i === shown), type: "button" },
-                   ballotDate(b) + (upcoming ? " · upcoming" : ""));
+                   ballotDate(b) + STATE_SAYS[state(b)]);
       btn.addEventListener("click", function () { shown = i; drawBallotSwitch(); drawBallot(); });
       box.appendChild(btn);
     });
@@ -290,16 +313,16 @@
 
   function drawBallot() {
     var b = data.ballots[shown], when = "The ballot of " + ballotDate(b);
-    $("h-ballot").textContent = when + ", at your income";
+    $("h-ballot").textContent = says(when + ", at your income");
     var t = clear($("ballot")), head = el("tr");
     t.setAttribute("aria-label", when);
     ["Level", "Proposal", "Result", "Type", "At your income", "Basis", "Parolen", "Source"].forEach(function (h, i) {
-      var th = el("th", { "class": i === 4 ? "chf" : i === 6 ? "parolen" : "" }, h);
+      var th = el("th", { "class": i === 4 ? "chf" : i === 6 ? "parolen" : "" }, says(h));
       if (i === 6) th.appendChild(logoStrip());
       head.appendChild(th);
     });
     var thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
-    var body = el("tbody");
+    var body = el("tbody"), held = state(b) !== "upcoming";
     b.proposals.forEach(function (p, i) {
       var c = result.ballots[shown][i], tr = el("tr");
       tr.appendChild(el("td", { "class": "level" }, LEVEL_SHORT[p.level]));
@@ -308,12 +331,13 @@
       what.appendChild(document.createTextNode(p.summary));
       if (p.note) { what.appendChild(el("br")); what.appendChild(el("span", { "class": "self" }, p.note)); }
       tr.appendChild(what);
-      var res = p.accepted === null ? el("td", { "class": "self" }, "Not yet voted")
+      var res = p.accepted === null
+        ? el("td", { "class": "self" }, held ? "Voted " + ballotDate(b) + " · result not yet recorded" : "Not yet voted")
         : el("td", { "class": p.accepted ? "result-yes" : "result-no" }, (p.accepted ? "Accepted" : "Rejected") + ", " + p.yes_pct + " % yes");
       tr.appendChild(res);
       tr.appendChild(el("td", { "class": "kind" + (p.kind ? "" : " self") }, p.kind || "—"));
       /* A stepped cost is one line per year shown, and its basis repeats beside each line. */
-      var lines = c.rappen === null ? [["no figure stated", ""]]
+      var lines = c.rappen === null ? [["no figure", ""]]
         : c.years.length ? c.years.map(function (y) { return [(y.onward ? "from " : "") + y.year + ": " + chf(y.rappen), "a year"]; })
         : [[chf(c.rappen), c.per_year ? "a year" : "once"]];
       [0, 1].forEach(function (k) {
@@ -326,7 +350,7 @@
       var a = el("a", { href: s.url, rel: "noopener noreferrer" }, s.title + (p.where ? ", " + p.where : ""));
       src.appendChild(a);
       if (p.quote) { src.appendChild(el("br")); src.appendChild(el("span", { "class": "self" }, "“" + p.quote + "”")); }
-      /* The Parolen's own source, and any note on them, sit with the other sources (#31). */
+      /* The Parolen's own source, and any note on them, sit with the other sources. */
       if (p.parolen) {
         var ps = b.sources[p.parolen.source], pl = el("p", { "class": "parolen-source" });
         pl.appendChild(el("a", { href: ps.url, rel: "noopener noreferrer", title: ps.title }, "Source of the Parolen"));
@@ -339,12 +363,13 @@
     t.appendChild(body);
   }
 
-  /* The parties' Parolen as a fixed grid (#29, #31): one slot per party in data.parties' order on
+  /* The parties' Parolen as a fixed grid: one slot per party in data.parties' order on
      every row, so a party is always in the same place, its logo once in the column's header. A slot
      shows its party's mark, or nothing while that Parole is not known; hover or tap names it.
-     Deliberately no tab stop per slot, unlike #30's logos: the mark is on the page rather than behind
-     a hover, nine stops per proposal would bury the page's own controls, and a screen reader reads
-     each slot's aria-label and each logo's name in browse mode. */
+     Deliberately no tab stop per slot, unlike an earlier design's focusable logos: the mark is on
+     the page rather than behind a hover, nine stops per proposal would bury the page's own
+     controls, and a screen reader reads each slot's aria-label and each logo's name in browse
+     mode. */
   function logoStrip() {
     var strip = el("div", { "class": "strip logos" });
     data.parties.forEach(function (p) {
@@ -386,6 +411,8 @@
   /* ── gross to taxable ── */
   function drawDeductions() {
     var tx = result.taxable, t = clear($("deductions")), head = el("tr");
+    $("deductions-section").hidden = !tx;
+    if (!tx) return;
     ["", "Federal", "Cantonal and city"].forEach(function (h, i) { head.appendChild(el("th", { "class": i ? "chf" : "" }, h)); });
     var thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
     var body = el("tbody");
@@ -406,19 +433,27 @@
   }
 
   /* ── the fixed parts ── */
-  function drawStatic() {
+  /* The salary model's assumptions, or in bill mode what the page takes as typed. */
+  function drawAssumptions() {
     var d = data.deductions, list = clear($("assumption-list"));
-    [
+    var split = "Each level's split by area: " + LEVELS.map(function (l) { return LEVEL_NAME[l] + " — " + data.spending[l].basis_label; }).join("; ") + ".";
+    (fromBill ? [
+      "The tax per level is the amount you typed, taken as it stands: the page does not check it against a salary, a household, a municipality or church tax.",
+      split
+    ] : [
       "A single person with no children, employed for the whole of 2026, living in the city of Zurich, not a member of a church (so no church tax), with no other income and no wealth (so no wealth tax).",
       "Social contributions at the 2026 rates: AHV/IV/EO " + d.ahv_iv_eo_bp / 100 + " %, ALV " + d.alv_bp / 100 + " % up to " + chf0(d.alv_ceiling) + ".",
       "Non-occupational accident insurance (NBU) has no official rate — every insurer sets its own — so the federal tax calculator's assumption is used: " + d.nbu_bp / 100 + " % up to " + chf0(d.nbu_ceiling) + ".",
       "Occupational pension (BVG) at the legal minimum for age " + d.default_age + ": the age band's savings credit on the coordinated salary, half paid by the employee. Many pension funds take more, which lowers the tax a little.",
       "Professional expenses at the flat rate, and the insurance-premium deduction at its maximum for a single person.",
       "Not modelled, because each needs receipts or circumstances: " + d.not_modelled.map(function (k) { return NOT_MODELLED[k] || k; }).join(", ") + ".",
-      "Each level's split by area: " + LEVELS.map(function (l) { return LEVEL_NAME[l] + " — " + data.spending[l].basis_label; }).join("; ") + "."
-    ].forEach(function (s) { list.appendChild(el("li", {}, s)); });
+      split
+    ]).forEach(function (s) { list.appendChild(el("li", {}, s)); });
+  }
 
-    var seen = {}, src = clear($("sources"));
+  function drawStatic() {
+    drawAssumptions();
+    var d = data.deductions, seen = {}, src = clear($("sources"));
     function add(s) { if (seen[s.url]) return; seen[s.url] = true; var li = el("li"); li.appendChild(el("a", { href: s.url, rel: "noopener noreferrer" }, s.title)); src.appendChild(li); }
     data.tariffs.sources.forEach(add); d.sources.forEach(add);
     LEVELS.forEach(function (l) { data.spending[l].sources.forEach(add); });
@@ -426,17 +461,44 @@
     data.parties.forEach(function (p) { add({ title: "Logo of " + p.name + ", Wikimedia Commons, " + p.licence, url: p.url }); });
   }
 
+  /* A typed tax, in Rappen, capped as the salary is. */
+  function typed(id) { return Math.min(window.ZRH_MODEL.rappenFromChf($(id).value), CAP_CHF * 100); }
+
   function update() {
-    var v = parseInt($("gross").value, 10);
-    if (!(v >= 0)) v = 0;
-    result = model.compute(Math.min(v, 100000000));
+    if (fromBill) {
+      result = model.computeFromTax({ bund: typed("tax-bund"), kanton: typed("tax-kanton"), stadt: typed("tax-stadt") });
+    } else {
+      var v = parseInt($("gross").value, 10);
+      if (!(v >= 0)) v = 0;
+      result = model.compute(Math.min(v, CAP_CHF));
+    }
     drawTax(); drawAreas(); drawBallot(); drawDeductions();
+  }
+
+  /* The switch between the two inputs, in the same pattern as the level switch. */
+  var TITLES = {};
+  function setMode(bill) {
+    fromBill = bill;
+    $("from-salary").setAttribute("aria-pressed", String(!bill));
+    $("from-bill").setAttribute("aria-pressed", String(bill));
+    $("salary-input").hidden = bill;
+    $("bill-input").hidden = !bill;
+    ["h-title", "h-tax"].forEach(function (id) {
+      if (!(id in TITLES)) TITLES[id] = $(id).textContent;
+      $(id).textContent = says(TITLES[id]);
+    });
+    if (!("page" in TITLES)) TITLES.page = document.title;
+    document.title = says(TITLES.page);
+    drawAssumptions(); update();
   }
 
   function start(d) {
     data = d; model = new window.ZRH_MODEL.Model(d);
     drawSwitch(); drawBallotSwitch(); drawStatic();
     $("gross").addEventListener("input", update);
+    ["tax-bund", "tax-kanton", "tax-stadt"].forEach(function (id) { $(id).addEventListener("input", update); });
+    $("from-salary").addEventListener("click", function () { setMode(false); });
+    $("from-bill").addEventListener("click", function () { setMode(true); });
     var pending = null;
     window.addEventListener("resize", function () {
       clearTimeout(pending);
@@ -446,7 +508,19 @@
     update();
   }
 
+  /* A load that fails, or a first draw that throws, says so rather than leaving the headings
+     alone. A later redraw (typing, a resize, a click) is outside this chain and shows nothing. */
+  function failed() {
+    var box = $("load-error");
+    box.textContent = "This page could not load its data. Reload the page to try again; if it was " +
+      "opened as a file, it has to be served over HTTP instead.";
+    box.hidden = false;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    fetch("data.json").then(function (r) { return r.json(); }).then(start);
+    fetch("data.json").then(function (r) {
+      if (!r.ok) throw new Error("data.json: HTTP " + r.status);
+      return r.json();
+    }).then(start).catch(failed);
   });
 })();
